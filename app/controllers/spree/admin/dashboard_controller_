@@ -1,0 +1,51 @@
+module Spree
+  module Admin
+    module DashboardControllerDecorator
+      def analytics
+        # Skip analytics for vendor users
+        if spree_current_user.respond_to?(:vendors) && spree_current_user.vendors.any?
+          render plain: "Analytics not available for vendor users", status: :forbidden
+          return
+        end
+
+        # Original Spree analytics logic (slightly adjusted for non-vendor admins)
+        @orders_scope = current_store.orders.complete.where(currency: params[:analytics_currency])
+        @products_scope = current_store.products
+
+        if defined?(Spree::Vendor)
+          # For admins, show only main orders
+          @orders_scope = @orders_scope.without_vendor if @orders_scope.respond_to?(:without_vendor)
+        end
+
+        load_top_products
+
+        sales_total_sum = @orders_scope.where(completed_at: analytics_time_range).sum(:total)
+        @sales_total = Spree::Money.new(sales_total_sum, currency: params[:analytics_currency])
+        previous_sales_total = @orders_scope.where(completed_at: previous_analytics_time_range).sum(:total)
+        @sales_growth_rate = calc_growth_rate(sales_total_sum, previous_sales_total)
+
+        @orders_total = @orders_scope.where(completed_at: analytics_time_range).count
+        previous_orders_total = @orders_scope.where(completed_at: previous_analytics_time_range).count
+        @orders_growth_rate = calc_growth_rate(@orders_total, previous_orders_total)
+
+        orders_avg = @orders_scope.where(completed_at: analytics_time_range).average(:total).to_f
+        @orders_average = Spree::Money.new(orders_avg, currency: params[:analytics_currency])
+        previous_orders_average = @orders_scope.where(completed_at: previous_analytics_time_range).average(:total).to_f
+        @orders_average_growth_rate = calc_growth_rate(orders_avg, previous_orders_average)
+
+        @grouped_orders_scope = if same_day?
+                                  @orders_scope.group_by_hour(:completed_at, range: analytics_time_range, time_zone: current_store.preferred_timezone,
+                                                                         default_value: 0.0)
+                                else
+                                  @orders_scope.group_by_day(:completed_at, range: analytics_time_range, time_zone: current_store.preferred_timezone,
+                                                                    default_value: 0.0)
+                                end
+
+        load_analytics_data
+      end
+    end
+  end
+end
+
+# Prepend our decorator so it overrides Spree's controller
+Spree::Admin::DashboardController.prepend Spree::Admin::DashboardControllerDecorator

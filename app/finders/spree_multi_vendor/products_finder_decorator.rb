@@ -1,14 +1,12 @@
 module SpreeMultiVendor
   module ProductsFinderDecorator
-    def initialize(scope:, params:, current_currency: nil)
-      super
-
+    def initialize(scope:, params:, **options)
+      super(scope: scope, params: params)
       @vendors = params.dig(:filter, :vendor_ids)&.split(',')
     end
 
     def execute
       products = by_vendors(super)
-
       products.distinct
     end
 
@@ -22,7 +20,6 @@ module SpreeMultiVendor
 
     def by_vendors(products)
       return products unless vendors?
-
       products.where(vendor_id: vendors)
     end
   end

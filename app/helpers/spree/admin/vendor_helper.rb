@@ -12,7 +12,7 @@ module Spree
       end
 
       def vendor_tabs
-        Rails.application.config.spree_backend.tabs[:vendor]
+        Spree::Admin::Config.tabs[:vendor]
       end
     end
   end

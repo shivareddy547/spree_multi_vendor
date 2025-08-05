@@ -1,42 +1,37 @@
-# encoding: UTF-8
-lib = File.expand_path('../lib/', __FILE__)
-$LOAD_PATH.unshift lib unless $LOAD_PATH.include?(lib)
-
-require 'spree_multi_vendor/version'
-
 Gem::Specification.new do |s|
-  s.platform    = Gem::Platform::RUBY
   s.name        = 'spree_multi_vendor'
-  s.version     = SpreeMultiVendor.version
-  s.summary     = 'Spree Commerce multi vendor marketplace extension'
-  s.description = 'Spree Commerce multi vendor marketplace extension'
-  s.required_ruby_version = '>= 3.0'
+  s.version     = '3.0.0'
+  s.summary     = 'Multi-vendor marketplace extension for Spree 5.0'
+  s.description = 'Adds support for multiple vendors and marketplaces in Spree Commerce'
+  s.license     = 'MIT'
+  s.author      = 'Your Name'
+  s.email       = 'you@example.com'
+  s.homepage    = 'https://github.com/your-repo/spree_multi_vendor'
 
-  s.author    = 'Spark Solutions'
-  s.email     = 'we@sparksolutions.co'
-  s.homepage  = 'https://spreecommerce.org/use-cases/multi-vendor-marketplace-demo/'
-  s.license = 'BSD-3-Clause'
+  s.required_ruby_version = '>= 3.2.0'
 
-  s.metadata = {
-    'bug_tracker_uri'   => 'https://github.com/spree-contrib/spree_multi_vendor/issues',
-    'changelog_uri'     => "https://github.com/spree-contrib/spree_multi_vendor/releases/tag/v#{s.version}",
-    'documentation_uri' => 'https://guides.spreecommerce.org/',
-    'source_code_uri'   => "https://github.com/spree-contrib/spree_multi_vendor/tree/v#{s.version}",
-  }
+  # Spree 5.0 dependencies
+  s.add_dependency 'spree_core', '~> 5.0'
+  s.add_dependency 'spree_admin', '~> 5.0'
+  s.add_dependency 'spree_storefront', '~> 5.0'
+  s.add_dependency 'spree_api', '~> 5.0'
 
-  s.files       = `git ls-files`.split("\n")
-  s.test_files  = `git ls-files -- {test,spec,features}/*`.split("\n")
-  s.require_path = 'lib'
-  s.requirements << 'none'
+  # Rails 7.2+
+  s.add_dependency 'rails', '>= 7.2.0'
 
-  spree_version = '>= 4.7.0'
-  s.add_dependency 'spree', spree_version
-  s.add_dependency 'spree_backend', spree_version
-  s.add_dependency 'spree_emails', spree_version
-  s.add_dependency 'spree_extension'
+  # ActiveStorage
+  s.add_dependency 'image_processing', '~> 1.2'
 
-  s.add_dependency 'deface', '~> 1.0'
+  # Devise for authentication
+  s.add_dependency 'devise', '~> 4.9'
 
-  s.add_development_dependency 'shoulda-matchers'
-  s.add_development_dependency 'spree_dev_tools'
+  # Development & Testing
+  s.add_development_dependency 'rspec-rails'
+  s.add_development_dependency 'factory_bot_rails'
+  s.add_development_dependency 'capybara'
+  s.add_development_dependency 'sqlite3'
+
+  # Files
+  s.files = Dir['{app,config,db,lib}/**/*', 'MIT-LICENSE', 'Rakefile', 'README.md']
+  s.test_files = Dir['spec/**/*']
 end

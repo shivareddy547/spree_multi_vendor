@@ -32,6 +32,10 @@ module Spree
 
     has_many :users, through: :vendor_users, class_name: Spree.user_class.to_s
 
+      has_and_belongs_to_many :admin_users,
+                          class_name: 'Spree::AdminUser',
+                          join_table: 'spree_admin_users_vendors'
+
     after_create :create_stock_location
     after_update :update_stock_location_names
 

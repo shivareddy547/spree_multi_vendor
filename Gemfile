@@ -1,10 +1,15 @@
 source 'https://rubygems.org'
 
-gem 'spree', github: 'spree/spree', branch: 'main'
-gem 'spree_backend', github: 'spree/spree_backend', branch: 'main'
-gem 'spree_frontend', github: 'spree/spree_legacy_frontend', branch: 'main'
-gem 'spree_emails', github: 'spree/spree', branch: 'main'
-gem 'spree_auth_devise', github: 'spree/spree_auth_devise', branch: 'main'
+# Core Spree
+gem 'spree', '~> 5.0'
+gem 'spree_storefront', '~> 5.0'
+gem 'spree_admin', '~> 5.0'
+gem 'spree_stripe', '~> 5.0'
+
+# Authentication (replaces spree_auth_devise)
+gem 'devise', '~> 4.9'
+
+# Testing
 gem 'rails-controller-testing'
 
 gemspec
